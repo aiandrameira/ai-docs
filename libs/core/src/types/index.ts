@@ -6,6 +6,7 @@ export interface FrontMatter {
     toc?: boolean;
     breadcrumb?: boolean;
     draft?: boolean;
+    badge?: string;
     tags?: string[];
     [key: string]: unknown;
 }
@@ -23,6 +24,8 @@ export interface SidebarItem {
     href: string;
     order: number;
     active?: boolean;
+    badge?: string;
+    linkable?: boolean;
     children?: SidebarItem[];
 }
 

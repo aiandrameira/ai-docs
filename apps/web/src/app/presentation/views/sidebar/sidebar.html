@@ -1,10 +1,38 @@
-<nav class="sticky top-14.25 h-[calc(100vh-57px)] overflow-y-auto px-2 py-4 border-r border-border bg-background scrollbar-thin [scrollbar-color:var(--border)_transparent]"
-    aria-label="Navegação">
-    @if (sidebar.length) {
-        <ul class="list-none p-0 m-0">
-            @for (item of sidebar; track item.href) {
-                <doc-sidebar-item [item]="item" />
-            }
-        </ul>
+<nav class="sticky top-14.25 flex h-[calc(100vh-57px)] flex-col border-r border-border bg-background" aria-label="Navegação">
+    @if (state.hasGroups) {
+        <div class="shrink-0 space-y-2 px-3 pt-3 pb-2">
+            <label class="flex h-9 items-center gap-2 rounded-lg border border-border bg-ghost px-2.5 text-muted-foreground focus-within:border-primary">
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                    type="search"
+                    class="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                    placeholder="Filtrar o menu..."
+                    aria-label="Filtrar o menu"
+                    autocomplete="off"
+                    [value]="state.query()"
+                    (input)="onQuery($event)"
+                    (keydown.escape)="clearQuery()"
+                />
+            </label>
+            <div class="flex items-center justify-end gap-1 text-xs text-muted-foreground">
+                <button type="button" class="rounded px-1.5 py-0.5 hover:bg-ghost hover:text-foreground" (click)="state.expandAll()">Expandir tudo</button>
+                <button type="button" class="rounded px-1.5 py-0.5 hover:bg-ghost hover:text-foreground" (click)="state.collapseAll()">Recolher</button>
+            </div>
+        </div>
     }
+
+    <div class="min-h-0 flex-1 overflow-y-auto px-2 pb-6 scrollbar-thin [scrollbar-color:var(--border)_transparent]">
+        @if (state.visibleItems().length) {
+            <ul class="m-0 list-none p-0">
+                @for (item of state.visibleItems(); track item.href) {
+                    <doc-sidebar-item [item]="item" [depth]="0" />
+                }
+            </ul>
+        } @else {
+            <p class="px-3 py-6 text-sm text-muted-foreground">Nada encontrado para “{{ state.query() }}”.</p>
+        }
+    </div>
 </nav>

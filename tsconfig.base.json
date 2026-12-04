@@ -39,6 +39,9 @@
             "@libs/core": [
                 "libs/core/src/index.ts"
             ],
+            "@libs/core/navigator": [
+                "libs/core/src/navigator/index.ts"
+            ],
             "@aiandrameira/ai-docs": [
                 "libs/ai-docs/src/index.ts"
             ]

@@ -9,7 +9,7 @@
             <doc-logo />
             <button ai-button variant="ghost" size="xs" (click)="close()" aria-label="Fechar menu" icon="close"></button>
         </div>
-        <div class="min-h-0 flex-1 overflow-y-auto" (click)="close()">
+        <div class="min-h-0 flex-1 overflow-y-auto" (click)="onNavigate($event)">
             <doc-sidebar />
         </div>
     </aside>

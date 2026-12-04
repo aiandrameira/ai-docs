@@ -158,6 +158,24 @@ A -> B, C <- D, E => F, G <= H, I <-> J
 
 Combinações reconhecidas: `->`, `<-`, `=>`, `<=`, `<->`, `<=>`, `-->`. Um `>` ou `<` sozinho (blockquote, comparações) não é afetado, e nada dentro de blocos de código é convertido.
 
+## Menu lateral
+
+A estrutura de pastas de `docs/` vira o menu lateral, em quantos níveis forem necessários (módulo, submódulo, grupo e página).
+
+- **Grupos recolhíveis:** cada pasta é um grupo com uma seta para abrir e fechar. O caminho da página aberta fica sempre expandido, e o menu lembra o que você abriu.
+- **Página de abertura:** o `index.md` de uma pasta dá o nome do grupo. Quando existe, o título do grupo vira um link para ele.
+- **Contador:** módulos e submódulos mostram quantas páginas têm.
+- **Filtro:** o campo no topo do menu filtra os títulos, ignora acentos e maiúsculas, destaca o trecho encontrado e abre só o caminho dos resultados. `Esc` limpa o filtro. **Expandir tudo** e **Recolher** abrem e fecham todos os grupos.
+- **Etiqueta:** `badge` no frontmatter mostra um texto curto ao lado do título, como `novo` ou `em breve`.
+- **Breadcrumb:** usa o `title` do `index.md` de cada pasta, e não o nome da pasta.
+
+```yaml
+---
+title: Endpoints
+badge: novo
+---
+```
+
 ## Frontmatter
 
 Cada página aceita opções de exibição via frontmatter (`sidebar`, `toc`, `breadcrumb`, `draft`, `order`...) — veja a seção [Frontmatter em Configuração](/config#frontmatter).

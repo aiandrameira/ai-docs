@@ -18,4 +18,8 @@ export class DocMobileMenu {
     close() {
         this.#layout.close();
     }
+
+    protected onNavigate(event: Event): void {
+        if ((event.target as Element).closest("a")) this.close();
+    }
 }

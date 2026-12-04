@@ -1,20 +1,60 @@
-@if (item().children?.length) {
-    <li>
-        <div class="px-5 pt-4 pb-1 font-title text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-            {{ item().title }}
+@if (isGroup()) {
+    <li class="mt-1">
+        <div class="flex items-center gap-1 rounded-md pr-2 hover:bg-ghost" [ngClass]="current() ? activeClass : null">
+            <button
+                type="button"
+                class="flex size-7 shrink-0 items-center justify-center text-muted-foreground"
+                [attr.aria-expanded]="open()"
+                [attr.aria-label]="(open() ? 'Recolher ' : 'Expandir ') + item().title"
+                (click)="toggle()"
+            >
+                <svg class="size-4 transition-transform" [class.rotate-90]="open()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6" />
+                </svg>
+            </button>
+
+            @if (item().linkable) {
+                <a [href]="item().href" class="min-w-0 flex-1 py-1.5 wrap-break-word" [class]="titleClass()">
+                    <ng-container *ngTemplateOutlet="title" />
+                </a>
+            } @else {
+                <button type="button" class="min-w-0 flex-1 py-1.5 text-left wrap-break-word" [class]="titleClass()" (click)="toggle()">
+                    <ng-container *ngTemplateOutlet="title" />
+                </button>
+            }
+
+            @if (item().badge) {
+                <span class="shrink-0 rounded-full bg-primary/10 px-1.5 text-[10px] font-semibold text-primary">{{ item().badge }}</span>
+            } @else if (showCount()) {
+                <span class="shrink-0 rounded-full border border-border bg-ghost px-1.5 text-[11px] text-muted-foreground" title="Páginas">{{ count() }}</span>
+            }
         </div>
-        <ul class="list-none p-0 m-0 pl-4">
+
+        <ul class="m-0 ml-3.5 list-none border-l border-border p-0 pl-2" [class.hidden]="!open()">
             @for (child of item().children; track child.href) {
-                <doc-sidebar-item [item]="child" />
+                <doc-sidebar-item [item]="child" [depth]="depth() + 1" />
             }
         </ul>
     </li>
 } @else {
     <li class="my-0.5">
-        <a [href]="item().href"
-            class="relative flex items-center font-semibold gap-2 py-1.5 px-5 rounded-sm text-sm text-muted-foreground transition-colors hover:bg-ghost hover:text-primary"
-            [ngClass]="item().active ? activeClass : null">
-            {{ item().title }}
+        <a
+            [href]="item().href"
+            class="relative flex items-center gap-2 rounded-sm px-3 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:bg-ghost hover:text-primary"
+            [ngClass]="item().active ? activeClass : null"
+        >
+            <span class="min-w-0 flex-1 wrap-break-word"><ng-container *ngTemplateOutlet="title" /></span>
+            @if (item().badge) {
+                <span class="shrink-0 rounded-full bg-primary/10 px-1.5 text-[10px] font-semibold text-primary">{{ item().badge }}</span>
+            }
         </a>
     </li>
 }
+
+<ng-template #title>
+    @if (parts().match) {
+        {{ parts().before }}<mark class="rounded-sm bg-primary/20 text-inherit">{{ parts().match }}</mark>{{ parts().after }}
+    } @else {
+        {{ item().title }}
+    }
+</ng-template>

@@ -58,11 +58,19 @@ doc-content {
 
     ul,
     ol {
-        @apply pl-6 mb-4 list-disc list-inside;
+        @apply pl-6 mb-4 list-inside;
 
         li {
             @apply mb-1.5 text-sm font-medium text-muted-foreground;
         }
+    }
+
+    ul {
+        @apply list-disc;
+    }
+
+    ol {
+        @apply list-decimal;
     }
 
     blockquote {

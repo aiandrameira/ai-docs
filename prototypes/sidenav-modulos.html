@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Protótipo do menu lateral — módulos e submódulos</title>
+<style>
+:root {
+    --bg: #ffffff;
+    --bg-soft: #f6f6f8;
+    --bg-hover: #eeeef2;
+    --fg: #17171c;
+    --fg-muted: #62626e;
+    --border: #e4e4ea;
+    --primary: #0f766e;
+    --primary-soft: #e3f4f1;
+    --warn-soft: #fdf3dc;
+    --warn-fg: #8a5a00;
+    --get: #6d4bd0;
+    --post: #1b8a4b;
+    --sidebar-w: 300px;
+}
+:root[data-theme="dark"] {
+    --bg: #101014;
+    --bg-soft: #17171d;
+    --bg-hover: #202028;
+    --fg: #ececf1;
+    --fg-muted: #9a9aa8;
+    --border: #2a2a33;
+    --primary: #4fd1c1;
+    --primary-soft: #14312e;
+    --warn-soft: #3a2f12;
+    --warn-fg: #f1c566;
+    --get: #a78bfa;
+    --post: #5fd08a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font-family: "Nunito", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); font-size: 15px; line-height: 1.55; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+.topbar { position: fixed; inset: 0 0 auto 0; height: 56px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border-bottom: 1px solid var(--border); background: var(--bg); z-index: 20; }
+.topbar .brand { font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+.topbar .brand i { width: 22px; height: 22px; border-radius: 6px; background: var(--primary); display: inline-block; }
+.topbar .spacer { flex: 1; }
+.iconbtn { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; color: var(--fg-muted); }
+.iconbtn:hover { background: var(--bg-hover); color: var(--fg); }
+.menu-toggle { display: none; }
+
+.layout { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr) 220px; padding-top: 56px; min-height: 100%; }
+
+.sidebar { position: sticky; top: 56px; height: calc(100vh - 56px); border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--bg); }
+.side-head { padding: 12px 12px 8px; display: grid; gap: 8px; }
+.filter { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); }
+.filter input { flex: 1; border: 0; background: none; outline: none; color: var(--fg); font: inherit; font-size: 14px; min-width: 0; }
+.filter:focus-within { border-color: var(--primary); }
+.side-tools { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--fg-muted); white-space: nowrap; gap: 8px; }
+.side-tools button { color: var(--fg-muted); padding: 2px 6px; border-radius: 6px; }
+.side-tools button:hover { background: var(--bg-hover); color: var(--fg); }
+.tree { overflow-y: auto; padding: 4px 8px 32px; flex: 1; scrollbar-width: thin; }
+
+.section-label { margin: 16px 8px 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-muted); }
+.node { list-style: none; margin: 0; padding: 0; }
+.row { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 8px; border-radius: 8px; color: var(--fg-muted); width: 100%; text-align: left; }
+.row:hover { background: var(--bg-hover); color: var(--fg); }
+.row .chev { width: 16px; height: 16px; flex: none; transition: transform 0.15s ease; opacity: 0.7; }
+.node.open > .row .chev { transform: rotate(90deg); }
+.row .label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.node.page > .row { padding-top: 5px; padding-bottom: 5px; }
+.row .count { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); color: var(--fg-muted); }
+.children { margin: 0; padding: 0 0 0 14px; border-left: 1px solid var(--border); margin-left: 15px; display: none; }
+.node.open > .children { display: block; }
+
+.node.module > .row { color: var(--fg); font-weight: 800; font-size: 15px; }
+.node.sub > .row { color: var(--fg); font-weight: 700; }
+.node.group > .row { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; min-height: 28px; }
+.node.group > .row .ico { width: 14px; height: 14px; }
+.node.page > .row { font-weight: 500; }
+.node.page.active > .row { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.node.page.soon > .row { color: var(--fg-muted); font-style: italic; opacity: 0.8; }
+.soon-tag { font-size: 10px; font-style: normal; font-weight: 700; padding: 0 6px; border-radius: 999px; background: var(--warn-soft); color: var(--warn-fg); }
+.verb { font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 5px; border: 1px solid currentColor; }
+.verb.get { color: var(--get); } .verb.post { color: var(--post); }
+mark { background: var(--warn-soft); color: inherit; border-radius: 3px; }
+.empty { padding: 24px 12px; color: var(--fg-muted); font-size: 14px; }
+
+.main { padding: 32px 48px 80px; max-width: 880px; width: 100%; margin: 0 auto; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 6px; font-size: 13px; color: var(--fg-muted); margin-bottom: 16px; }
+.crumbs span.sep { opacity: 0.5; }
+.crumbs button:hover { color: var(--primary); }
+h1 { font-size: 34px; letter-spacing: -0.02em; margin: 0 0 8px; }
+.lede { color: var(--fg-muted); margin: 0 0 24px; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border); margin-bottom: 24px; }
+.seg button { padding: 6px 14px; border-radius: 8px; font-weight: 700; font-size: 13px; color: var(--fg-muted); }
+.seg button.on { background: var(--bg); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); }
+.callout { border-left: 3px solid var(--primary); background: var(--primary-soft); padding: 12px 16px; border-radius: 8px; margin: 16px 0; font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; text-align: left; background: var(--bg); }
+.card:hover { border-color: var(--primary); }
+.card b { display: block; margin-bottom: 2px; }
+.card span { color: var(--fg-muted); font-size: 13px; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px; }
+.pager button { flex: 1; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; text-align: left; }
+.pager button:hover { border-color: var(--primary); }
+.pager small { display: block; color: var(--fg-muted); }
+.pager .next { text-align: right; }
+.toc { position: sticky; top: 80px; align-self: start; padding: 32px 16px 0 0; font-size: 13px; color: var(--fg-muted); }
+.toc b { display: block; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; }
+.toc a { display: block; padding: 3px 0; }
+.toc a:hover { color: var(--primary); }
+code { background: var(--bg-soft); border: 1px solid var(--border); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+
+@media (max-width: 1100px) { .layout { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); } .toc { display: none; } }
+@media (max-width: 800px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .menu-toggle { display: grid; }
+    .sidebar { position: fixed; top: 56px; left: 0; width: min(88vw, 340px); z-index: 15; transform: translateX(-100%); transition: transform 0.2s ease; box-shadow: 0 8px 30px rgb(0 0 0 / 0.25); }
+    body.drawer .sidebar { transform: none; }
+    .main { padding: 24px 16px 64px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <button class="iconbtn menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+    <div class="brand"><i></i> eTrânsito</div>
+    <div class="spacer"></div>
+    <span style="color: var(--fg-muted); font-size: 13px;">Protótipo do menu lateral</span>
+    <button class="iconbtn" id="themeToggle" aria-label="Alternar tema">◐</button>
+</header>
+
+<div class="layout">
+    <aside class="sidebar" id="sidebar">
+        <div class="side-head">
+            <label class="filter">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--fg-muted)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="filter" type="search" placeholder="Filtrar o menu..." autocomplete="off" />
+            </label>
+            <div class="side-tools">
+                <span id="summary"></span>
+                <span><button id="expandAll">Expandir tudo</button><button id="collapseAll">Recolher</button></span>
+            </div>
+        </div>
+        <nav class="tree" id="tree" aria-label="Documentação"></nav>
+    </aside>
+
+    <main class="main" id="main"></main>
+    <aside class="toc" id="toc"></aside>
+</div>
+
+<script>
+/*
+ * Estrutura proposta: módulo -> submódulo -> grupo (regras | fluxo) -> página.
+ * Em produção, isso viria das pastas de docs/, por exemplo:
+ *   docs/financeiro/sne/regras/endpoints.md
+ *   docs/financeiro/sne/fluxo/recebimento-dos-aitis.md
+ */
+const T = "tecnica", F = "fluxo";
+const page = (id, title, extra = {}) => ({ id, title, type: "page", ...extra });
+const soon = (id, title) => page(id, title, { soon: true });
+const group = (id, title, kind, children) => ({ id, title, type: "group", kind, children });
+const sub = (id, title, description, children) => ({ id, title, type: "sub", description, children });
+const mod = (id, title, description, children) => ({ id, title, type: "module", description, children });
+
+const TREE = [
+    { type: "section", title: "Começar" },
+    page("inicio", "Página inicial"),
+    page("introducao", "Introdução"),
+    { type: "section", title: "Guia do projeto" },
+    page("guia/ambiente", "Ambiente local"),
+    page("guia/arquitetura", "Arquitetura"),
+    page("guia/padroes", "Padrões de código"),
+    page("guia/documentar", "Como documentar"),
+    { type: "section", title: "Módulos" },
+    mod("financeiro", "Financeiro", "Repasses, boletos, arquivos bancários e notificação eletrônica.", [
+        sub("financeiro/sne", "SNE", "Sistema de Notificação Eletrônica: receber os AITs de quem aderiu, responder ao Detran e acompanhar o retorno.", [
+            page("financeiro/sne/visao-geral", "Visão geral"),
+            group("financeiro/sne/regras", "Regras e arquitetura", T, [
+                page("financeiro/sne/regras/regra-de-negocio", "Regra de negócio"),
+                page("financeiro/sne/regras/arquitetura-backend", "Arquitetura do backend"),
+                page("financeiro/sne/regras/endpoints", "Endpoints", { badge: "8" }),
+                page("financeiro/sne/regras/homologacao", "Configuração e homologação"),
+            ]),
+            group("financeiro/sne/fluxo", "Fluxo de utilização", F, [
+                page("financeiro/sne/fluxo/visao-geral", "Visão geral do fluxo"),
+                page("financeiro/sne/fluxo/recebimento-dos-aitis", "Recebimento dos AITs"),
+                page("financeiro/sne/fluxo/acompanhamento-do-lote", "Acompanhamento do lote"),
+                page("financeiro/sne/fluxo/envio-da-resposta", "Envio da resposta"),
+                page("financeiro/sne/fluxo/retorno-do-processamento", "Retorno do processamento"),
+            ]),
+        ]),
+        sub("financeiro/renainf", "RENAINF", "Repasses de multas interestaduais: lotes, boletos por UF e histórico de arquivos.", [
+            page("financeiro/renainf/visao-geral", "Visão geral"),
+            group("financeiro/renainf/regras", "Regras e arquitetura", T, [soon("financeiro/renainf/regras/a-documentar", "A documentar")]),
+            group("financeiro/renainf/fluxo", "Fluxo de utilização", F, [page("financeiro/renainf/fluxo/manual", "Manual de utilização")]),
+        ]),
+        sub("financeiro/febraban", "FEBRABAN", "Pagamentos recebidos por arquivo FEBRABAN.", [
+            group("financeiro/febraban/regras", "Regras e arquitetura", T, [soon("financeiro/febraban/regras/a-documentar", "A documentar")]),
+            group("financeiro/febraban/fluxo", "Fluxo de utilização", F, [soon("financeiro/febraban/fluxo/a-documentar", "A documentar")]),
+        ]),
+        sub("financeiro/cnab", "CNAB400", "Geração e leitura de arquivos CNAB 400.", [
+            group("financeiro/cnab/regras", "Regras e arquitetura", T, [soon("financeiro/cnab/regras/a-documentar", "A documentar")]),
+            group("financeiro/cnab/fluxo", "Fluxo de utilização", F, [soon("financeiro/cnab/fluxo/a-documentar", "A documentar")]),
+        ]),
+    ]),
+    mod("operacional", "Operacional", "AITs, envio ao Detran, notificações, eventos e publicação.", [
+        sub("operacional/diario-oficial", "Diário oficial", "Editais de NAI e NIP e resultado de julgamento.", [
+            group("operacional/diario-oficial/regras", "Regras e arquitetura", T, [page("operacional/diario-oficial/regras/analise", "Análise")]),
+            group("operacional/diario-oficial/fluxo", "Fluxo de utilização", F, [soon("operacional/diario-oficial/fluxo/a-documentar", "A documentar")]),
+        ]),
+        sub("operacional/eventos", "Eventos", "Grupos de eventos, sincronização e emissão de AITs.", [
+            group("operacional/eventos/regras", "Regras e arquitetura", T, [page("operacional/eventos/regras/analise", "Análise")]),
+            group("operacional/eventos/fluxo", "Fluxo de utilização", F, [soon("operacional/eventos/fluxo/a-documentar", "A documentar")]),
+        ]),
+        sub("operacional/inconsistencia", "Inconsistências", "Busca, cancelamento de AITs e detalhe.", [
+            group("operacional/inconsistencia/regras", "Regras e arquitetura", T, [page("operacional/inconsistencia/regras/analise", "Análise")]),
+            group("operacional/inconsistencia/fluxo", "Fluxo de utilização", F, [soon("operacional/inconsistencia/fluxo/a-documentar", "A documentar")]),
+        ]),
+        sub("operacional/lote-impressao", "Lote de impressão", "Criação e acompanhamento dos lotes de NAI, NIP e resultado de julgamento.", [
+            group("operacional/lote-impressao/regras", "Regras e arquitetura", T, [
+                page("operacional/lote-impressao/regras/analise", "Análise"),
+                page("operacional/lote-impressao/regras/contrato", "Contrato para o backend"),
+            ]),
+            group("operacional/lote-impressao/fluxo", "Fluxo de utilização", F, [soon("operacional/lote-impressao/fluxo/a-documentar", "A documentar")]),
+        ]),
+        sub("operacional/detran", "Envio ao Detran", "Envio e consulta de veículos.", [
+            group("operacional/detran/regras", "Regras e arquitetura", T, [soon("operacional/detran/regras/a-documentar", "A documentar")]),
+            group("operacional/detran/fluxo", "Fluxo de utilização", F, [soon("operacional/detran/fluxo/a-documentar", "A documentar")]),
+        ]),
+    ]),
+    mod("protocolo", "Protocolo", "Protocolo externo e ofícios.", [
+        sub("protocolo/oficio-externo", "Ofícios do protocolo externo", "Lista e geração de ofícios.", [
+            group("protocolo/oficio-externo/regras", "Regras e arquitetura", T, [page("protocolo/oficio-externo/regras/analise", "Análise")]),
+            group("protocolo/oficio-externo/fluxo", "Fluxo de utilização", F, [soon("protocolo/oficio-externo/fluxo/a-documentar", "A documentar")]),
+        ]),
+    ]),
+];
+
+const ENDPOINTS = [["GET", "/v3/sne"], ["GET", "/v3/sne/{cdSne}"], ["GET", "/v3/sne/infracoes/{cdSneInfracao}"], ["POST", "/v3/sne/buscar-recebimento"], ["POST", "/v3/sne/buscar-recebimento/upload"], ["POST", "/v3/sne/{cdSne}/enviar-arquivo"], ["POST", "/v3/sne/{cdSne}/verificar-retorno"], ["POST", "/v3/sne/{cdSne}/verificar-retorno/upload"]];
+
+const byId = new Map();
+const parent = new Map();
+const flat = [];
+(function index(nodes, up) {
+    for (const n of nodes) {
+        if (n.id) { byId.set(n.id, n); parent.set(n.id, up); }
+        if (n.type === "page") flat.push(n);
+        if (n.children) index(n.children, n);
+    }
+})(TREE, null);
+
+const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sem armazenamento */ } },
+};
+
+let activeId = store.get("proto.active", "financeiro/sne/fluxo/recebimento-dos-aitis");
+if (!byId.has(activeId)) activeId = "financeiro/sne/fluxo/recebimento-dos-aitis";
+let openIds = new Set(store.get("proto.open", []));
+let query = "";
+
+const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+        if (k === "class") n.className = v;
+        else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, v);
+    }
+    for (const kid of kids.flat()) if (kid != null) n.append(kid.nodeType ? kid : document.createTextNode(kid));
+    return n;
+};
+const chevron = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "chev"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "2.5"); s.innerHTML = '<path d="m9 6 6 6-6 6"/>'; return s; };
+const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const highlight = (text) => {
+    if (!query) return text;
+    const i = norm(text).indexOf(norm(query));
+    if (i < 0) return text;
+    const frag = document.createDocumentFragment();
+    frag.append(text.slice(0, i), el("mark", {}, text.slice(i, i + query.length)), text.slice(i + query.length));
+    return frag;
+};
+const ancestors = (id) => { const out = []; let p = parent.get(id); while (p) { out.push(p.id); p = parent.get(p.id); } return out; };
+const countPages = (n) => (n.children ? n.children.reduce((s, c) => s + countPages(c), 0) : n.type === "page" && !n.soon ? 1 : 0);
+const matches = (n) => norm(n.title).includes(norm(query));
+const visible = (n) => !query || matches(n) || (n.children || []).some(visible);
+
+function renderNode(n) {
+    if (n.type === "section") return query ? null : el("div", { class: "section-label" }, n.title);
+    if (!visible(n)) return null;
+    const hasKids = !!n.children;
+    const open = hasKids && (query ? true : openIds.has(n.id));
+    const li = el("div", { class: `node ${n.type}${open ? " open" : ""}${n.id === activeId ? " active" : ""}${n.soon ? " soon" : ""}` });
+    const label = el("span", { class: "label" }, highlight(n.title));
+    const row = el("button", { class: "row", type: "button", "aria-expanded": hasKids ? String(open) : null, onclick: () => (hasKids ? toggle(n) : go(n.id)) });
+    if (hasKids) row.append(chevron()); else row.append(el("span", { style: "width:16px;flex:none" }));
+    row.append(label);
+    if (n.soon) row.append(el("span", { class: "soon-tag" }, "em breve"));
+    if (n.badge) row.append(el("span", { class: "count" }, n.badge));
+    if (n.type === "sub" || n.type === "module") { const c = countPages(n); row.append(c ? el("span", { class: "count", title: "páginas documentadas" }, String(c)) : el("span", { class: "soon-tag" }, "em breve")); }
+    li.append(row);
+    if (hasKids) li.append(el("div", { class: "children" }, n.children.map(renderNode)));
+    return li;
+}
+
+function renderTree() {
+    const tree = document.getElementById("tree");
+    const nodes = TREE.map(renderNode).filter(Boolean);
+    tree.replaceChildren(...(nodes.length ? nodes : [el("div", { class: "empty" }, "Nada encontrado para “" + query + "”.")]));
+    const total = flat.filter((p) => !p.soon).length;
+    document.getElementById("summary").textContent = `${total} páginas · ${flat.length - total} em breve`;
+    const a = tree.querySelector(".node.active");
+    if (a && !query) a.scrollIntoView({ block: "nearest" });
+}
+
+function toggle(n) {
+    if (openIds.has(n.id)) openIds.delete(n.id); else openIds.add(n.id);
+    store.set("proto.open", [...openIds]);
+    renderTree();
+}
+
+function go(id) {
+    activeId = id;
+    ancestors(id).forEach((a) => openIds.add(a));
+    store.set("proto.active", id);
+    store.set("proto.open", [...openIds]);
+    document.body.classList.remove("drawer");
+    renderTree();
+    renderPage();
+    window.scrollTo({ top: 0 });
+}
+
+function renderPage() {
+    const n = byId.get(activeId);
+    const main = document.getElementById("main");
+    const trail = ancestors(activeId).reverse().map((a) => byId.get(a));
+    const crumbs = el("nav", { class: "crumbs" }, [el("button", { onclick: () => go("inicio") }, "Docs"), ...trail.flatMap((t) => [el("span", { class: "sep" }, "›"), el("button", { onclick: () => firstPage(t) }, t.title)]), el("span", { class: "sep" }, "›"), el("span", {}, n.title)]);
+
+    const out = [crumbs, el("h1", {}, n.title)];
+    const subNode = trail.find((t) => t.type === "sub");
+    const grp = trail.find((t) => t.type === "group");
+
+    if (subNode) {
+        out.push(el("p", { class: "lede" }, subNode.description));
+        const groups = subNode.children.filter((c) => c.type === "group");
+        if (groups.length) {
+            out.push(el("div", { class: "seg", role: "tablist" }, groups.map((g) => el("button", { class: g === grp ? "on" : "", role: "tab", onclick: () => firstPage(g) }, g.title))));
+        }
+    } else {
+        out.push(el("p", { class: "lede" }, "Página de exemplo do protótipo."));
+    }
+
+    if (n.soon) {
+        out.push(el("div", { class: "callout", style: "border-color: var(--warn-fg); background: var(--warn-soft)" }, "Esta página ainda não foi escrita. No menu, ela aparece desbotada com a marca “em breve”, para mostrar o que falta em cada módulo."));
+    } else if (n.id.endsWith("regras/endpoints")) {
+        out.push(el("p", {}, "No menu, os grupos recolhem e o módulo ativo fica aberto. Aqui, as tags de método do ai-docs:"));
+        out.push(...ENDPOINTS.slice(0, 4).map(([m, p]) => el("p", {}, el("span", { class: `verb ${m.toLowerCase()}` }, m), " ", el("code", {}, p))));
+    } else if (n.id === "financeiro/sne/fluxo/recebimento-dos-aitis") {
+        out.push(el("p", {}, "O primeiro passo é trazer para o sistema os AITs que o Detran disponibilizou, pela ", el("b", {}, "importação manual"), " ou pela ", el("b", {}, "busca automática via FTP"), "."));
+        out.push(el("div", { class: "callout" }, el("b", {}, "Um lote por importação. "), "Cada importação gera um lote que reúne todos os AITs recebidos naquele processamento."));
+        out.push(el("p", {}, "1. Na tela principal do módulo, selecione ", el("b", {}, "Importar arquivo"), "."));
+    } else if (n.type === "page") {
+        out.push(el("p", {}, "O conteúdo da página aparece aqui. O protótipo foca no menu e na navegação entre módulos, submódulos e grupos."));
+    }
+
+    if (subNode && n.id === subNode.id + "/visao-geral") {
+        out.push(el("div", { class: "cards" }, subNode.children.filter((c) => c.type === "group").map((g) => el("button", { class: "card", onclick: () => firstPage(g) }, el("b", {}, g.title), el("span", {}, g.children.map((c) => c.title).join(" · "))))));
+    }
+
+    const idx = flat.indexOf(n);
+    const prev = flat[idx - 1], next = flat[idx + 1];
+    out.push(el("div", { class: "pager" }, prev ? el("button", { onclick: () => go(prev.id) }, el("small", {}, "← Anterior"), prev.title) : el("span", { style: "flex:1" }), next ? el("button", { class: "next", onclick: () => go(next.id) }, el("small", {}, "Próxima →"), next.title) : el("span", { style: "flex:1" })));
+    main.replaceChildren(...out);
+
+    const toc = document.getElementById("toc");
+    toc.replaceChildren(el("b", {}, "Nesta página"), ...["Resumo", "Passo a passo", "Resultado esperado", "Retornos e cuidados"].map((t) => el("a", { href: "#" }, t)));
+}
+
+function firstPage(n) {
+    const find = (x) => (x.type === "page" ? x : (x.children || []).map(find).find(Boolean));
+    const p = find(n);
+    if (p) go(p.id);
+}
+
+document.getElementById("filter").addEventListener("input", (e) => { query = e.target.value.trim(); renderTree(); });
+document.getElementById("expandAll").addEventListener("click", () => { byId.forEach((n) => n.children && openIds.add(n.id)); store.set("proto.open", [...openIds]); renderTree(); });
+document.getElementById("collapseAll").addEventListener("click", () => { openIds = new Set(ancestors(activeId)); store.set("proto.open", [...openIds]); renderTree(); });
+document.getElementById("menuToggle").addEventListener("click", () => document.body.classList.toggle("drawer"));
+document.getElementById("themeToggle").addEventListener("click", () => { const r = document.documentElement; const next = r.dataset.theme === "dark" ? "light" : "dark"; r.dataset.theme = next; store.set("proto.theme", next); });
+if (store.get("proto.theme", window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") === "dark") document.documentElement.dataset.theme = "dark";
+
+ancestors(activeId).forEach((a) => openIds.add(a));
+renderTree();
+renderPage();
+</script>
+</body>
+</html>

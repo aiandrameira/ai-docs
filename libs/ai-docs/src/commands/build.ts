@@ -73,6 +73,7 @@ export async function runBuild(config: SiteConfig, opts: { quiet?: boolean } = {
     }
 
     const sidebar = buildSidebar(pages);
+    const folderTitles = new Map(pages.filter(page => page.slug && page.frontMatter.title).map(page => [page.slug, page.frontMatter.title as string]));
     const renderer = await resolveRenderer(warnings);
 
     setupSpinner?.succeed(`Fonte: ${docsRoot} → ${outRoot}`);
@@ -80,7 +81,7 @@ export async function runBuild(config: SiteConfig, opts: { quiet?: boolean } = {
 
     for (const page of pages) {
         const toc = extractToc(page.content);
-        const breadcrumb = buildBreadcrumb(page.slug, page.frontMatter.title ?? page.slug);
+        const breadcrumb = buildBreadcrumb(page.slug, page.frontMatter.title ?? page.slug, folderTitles);
         const { prev, next } = resolvePrevNext(pages, page.slug);
 
         const context: PageContext = {

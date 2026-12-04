@@ -140,5 +140,6 @@ draft: true # oculta a página do build
 sidebar: false # oculta da sidebar mas ainda acessível pela URL
 toc: false # desativa o sumário lateral
 breadcrumb: false # desativa o breadcrumb
+badge: em breve # etiqueta exibida ao lado do título no menu lateral
 ---
 ```

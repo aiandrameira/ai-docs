@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { DOC_PAGE_CONTEXT } from "@infra/tokens";
+import { SidebarStateService } from "@infra/services";
 
 import { DocSidebarItem } from "./sidebar-item";
 
@@ -10,6 +10,13 @@ import { DocSidebarItem } from "./sidebar-item";
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DocSidebar {
-    #ctx = inject(DOC_PAGE_CONTEXT, { optional: true });
-    protected sidebar = this.#ctx?.sidebar ?? [];
+    protected state = inject(SidebarStateService);
+
+    protected onQuery(event: Event): void {
+        this.state.query.set((event.target as HTMLInputElement).value);
+    }
+
+    protected clearQuery(): void {
+        this.state.query.set("");
+    }
 }

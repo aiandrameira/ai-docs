@@ -57,6 +57,8 @@ function nodeToItem(node: SidebarNode, currentSlug?: string): SidebarItem {
         href: `/${node.path}`,
         order: node.page?.frontMatter.order ?? descendantOrder,
         active: currentSlug === node.path || currentSlug?.startsWith(`${node.path}/`),
+        ...(node.page ? { linkable: true } : {}),
+        ...badgeOf(node.page),
         children,
     };
 }
@@ -67,7 +69,13 @@ function pageToItem(page: DocPage, currentSlug?: string): SidebarItem {
         href: `/${page.slug}`,
         order: page.frontMatter.order ?? 999,
         active: page.slug === currentSlug,
+        ...badgeOf(page),
     };
+}
+
+function badgeOf(page?: DocPage): { badge?: string } {
+    const badge = page?.frontMatter.badge;
+    return typeof badge === "string" && badge.trim() ? { badge: badge.trim() } : {};
 }
 
 function sortItems(items: SidebarItem[]): SidebarItem[] {
