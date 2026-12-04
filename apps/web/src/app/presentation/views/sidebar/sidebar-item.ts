@@ -29,9 +29,9 @@ export class DocSidebarItem {
     protected titleClass = computed(() => {
         switch (this.kind()) {
             case "module":
-                return "font-title text-sm font-extrabold text-foreground";
+                return "font-title text-sm font-bold text-primary";
             case "sub":
-                return "text-sm font-bold text-foreground";
+                return "font-text text-sm font-semibold text-primary/75";
             default:
                 return "font-title text-[10px] font-bold uppercase tracking-wider text-muted-foreground";
         }

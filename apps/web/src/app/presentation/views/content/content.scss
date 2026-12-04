@@ -42,18 +42,18 @@ doc-content {
     }
 
     p {
-        @apply text-sm text-muted-foreground font-text font-semibold mb-4 leading-relaxed text-justify;
+        @apply text-[15px] text-muted-foreground font-text font-semibold mb-4 leading-relaxed text-justify;
         strong {
-            @apply font-bold font-text text-sm text-primary;
+            @apply font-bold font-text text-[15px] text-primary;
         }
     }
     em,
     p em {
-        @apply italic text-sm text-muted-foreground font-semibold;
+        @apply italic text-[15px] text-muted-foreground font-semibold;
     }
 
     a {
-        @apply text-primary font-semibold font-text text-sm underline-offset-3 hover:text-accent;
+        @apply text-primary font-semibold font-text text-[15px] underline-offset-3 hover:text-accent;
     }
 
     ul,
@@ -61,7 +61,7 @@ doc-content {
         @apply pl-6 mb-4 list-inside;
 
         li {
-            @apply mb-1.5 text-sm font-medium text-muted-foreground;
+            @apply mb-1.5 text-[15px] font-medium text-muted-foreground;
         }
     }
 
@@ -78,7 +78,7 @@ doc-content {
         p,
         p strong,
         strong {
-            @apply m-0 text-primary text-sm font-semibold font-text italic;
+            @apply m-0 text-primary text-[15px] font-semibold font-text italic;
         }
         p strong,
         strong {
@@ -126,7 +126,7 @@ doc-content {
 
     // ── Tables ────────────────────────────────────────────
     table {
-        @apply w-full border-collapse mb-5 text-sm;
+        @apply w-full border-collapse mb-5 text-[15px];
     }
     th {
         @apply px-3 py-2 bg-muted uppercase font-title text-[10px] font-bold text-left border-b border-border text-primary;
